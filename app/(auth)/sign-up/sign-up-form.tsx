@@ -8,7 +8,8 @@ import Link from 'next/link';
 import { useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { signUpUser } from '@/lib/actions/user.actions';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 
 const SignUpForm = () => {
   const [data, action] = useActionState(signUpUser, {
@@ -17,7 +18,24 @@ const SignUpForm = () => {
   });
 
   const searchParams = useSearchParams();
+  const router = useRouter();
   const callbackUrl = searchParams.get('callbackUrl') || '/';
+
+  // Handle successful sign up
+  useEffect(() => {
+    if (data?.success) {
+      // Sign in the user automatically after successful registration
+      import('next-auth/react').then(({ signIn }) => {
+        signIn('credentials', {
+          email: data.email,
+          password: data.password,
+          redirect: false,
+        }).then(() => {
+          router.push(callbackUrl);
+        });
+      });
+    }
+  }, [data?.success, callbackUrl, router]);
 
   const SignUpButton = () => {
     const { pending } = useFormStatus();

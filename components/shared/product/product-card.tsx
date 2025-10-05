@@ -6,12 +6,17 @@ import { Product } from '@/types';
 import Rating from './rating';
 
 const ProductCard = ({ product }: { product: Product }) => {
+  // Use first image or fallback to a placeholder
+  const imageSrc = product.images && product.images.length > 0 
+    ? product.images[0] 
+    : '/images/placeholder.jpg';
+
   return (
     <Card className='w-full max-w-sm'>
       <CardHeader className='p-0 items-center'>
         <Link href={`/product/${product.slug}`}>
           <Image
-            src={product.images[0]}
+            src={imageSrc}
             alt={product.name}
             height={300}
             width={300}

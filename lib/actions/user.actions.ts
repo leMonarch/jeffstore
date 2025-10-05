@@ -8,7 +8,6 @@ import {
   updateUserSchema,
 } from '../validators';
 import { auth, signIn, signOut } from '@/auth';
-import { isRedirectError } from 'next/dist/client/components/redirect-error';
 import { hash } from '../encrypt';
 import { prisma } from '@/db/prisma';
 import { formatError } from '../utils';
@@ -34,9 +33,6 @@ export async function signInWithCredentials(
 
     return { success: true, message: 'Signed in successfully' };
   } catch (error) {
-    if (isRedirectError(error)) {
-      throw error;
-    }
     return { success: false, message: 'Invalid email or password' };
   }
 }
@@ -76,16 +72,15 @@ export async function signUpUser(prevState: unknown, formData: FormData) {
       },
     });
 
-    await signIn('credentials', {
-      email: user.email,
-      password: plainPassword,
-    });
+    // User is created, sign in will be handled by the form component
 
-    return { success: true, message: 'User registered successfully' };
+    return { 
+      success: true, 
+      message: 'User registered successfully',
+      email: user.email,
+      password: plainPassword
+    };
   } catch (error) {
-    if (isRedirectError(error)) {
-      throw error;
-    }
     return { success: false, message: formatError(error) };
   }
 }
